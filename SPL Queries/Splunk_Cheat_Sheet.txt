@@ -1,0 +1,73 @@
+# Splunk SOC Home Lab – Cheat Sheet
+
+## 1. Ubuntu Server Commands
+
+Start Splunk:
+`sudo -u splunk /opt/splunk/bin/splunk start`
+
+Stop Splunk:
+`sudo -u splunk /opt/splunk/bin/splunk stop`
+
+Restart Splunk:
+`sudo -u splunk /opt/splunk/bin/splunk restart`
+
+Check Splunk status:
+`sudo -u splunk /opt/splunk/bin/splunk status`
+
+Check time synchronization:
+`chronyc tracking`
+
+Correct time synchronization:
+`sudo chronyc makestep`
+
+Shut down Ubuntu:
+`sudo shutdown -h now`
+
+## 2. Lab Connection Information
+
+| Service | Address or Port |
+|---|---|
+| Splunk Web | http://127.0.0.1:8000 |
+| Log Forwarding | 9997 |
+| SSH | 2222 |
+
+## 3. Common SPL Commands
+
+| Command | Purpose |
+|---|---|
+| index | Specifies where logs are stored |
+| sourcetype | Identifies the type of log |
+| rex | Extracts fields using regular expressions |
+| where | Filters search results |
+| stats | Calculates statistics |
+| count | Counts matching records |
+| table | Displays selected fields |
+| sort | Organizes search results |
+| dedup | Removes duplicate results |
+| timechart | Displays activity over time |
+| eval | Creates or modifies fields |
+| head | Limits the number of results |
+| match | Checks for a regular expression match |
+| coalesce | Returns the first non-null value |
+
+## 4. Important Windows Event IDs
+
+| Event ID | Description |
+|---|---|
+| Sysmon 1 | Process creation |
+| Sysmon 3 | Network connection |
+| Sysmon 11 | File creation |
+| Sysmon 22 | DNS query |
+| Security 4624 | Successful login |
+| Security 4625 | Failed login |
+| Security 4688 | Process creation |
+
+## 5. Basic Investigation Workflow
+
+1. Review the security alert.
+2. Identify the affected endpoint.
+3. Identify the user account.
+4. Review process and parent-process activity.
+5. Analyze suspicious command lines.
+6. Determine whether the activity is malicious or benign.
+7. Document findings and recommended actions.

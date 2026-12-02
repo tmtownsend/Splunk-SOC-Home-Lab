@@ -1,0 +1,32 @@
+1. View all Sysmon events
+index=main sourcetype="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational"
+Purpose: Verify that Splunk is receiving Sysmon logs.
+
+2. Monitor process creation
+index=main sourcetype="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" "<EventID>1</EventID>"
+Purpose: Identify processes executed on the Windows endpoint.
+
+3. Monitor PowerShell execution
+index=main sourcetype="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" "<EventID>1</EventID>"
+| rex field=_raw "<Data Name='Image'>(?<ProcessImage>[^<]+)"
+| where like(lower(ProcessImage), "%\\powershell.exe")
+| stats count AS PowerShellExecutions
+Purpose: Monitor Windows PowerShell process creation.
+
+4. Detect encoded PowerShell commands
+index=main sourcetype="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" "<EventID>1</EventID>"
+| rex field=_raw "<Data Name='Image'>(?<ProcessImage>[^<]+)"
+| rex field=_raw "<Data Name='CommandLine'>(?<CommandLine>[^<]+)"
+| rex field=_raw "<Data Name='ParentImage'>(?<ParentImage>[^<]+)"
+| rex field=_raw "<Data Name='ParentCommandLine'>(?<ParentCommandLine>[^<]+)"
+| where match(coalesce(CommandLine,""), "(?i)-encodedcommand") OR match(coalesce(ParentCommandLine,""), "(?i)-encodedcommand")
+| table _time host ProcessImage CommandLine ParentImage ParentCommandLine
+| sort -_time
+Purpose: Identify potentially suspicious encoded command activity. This is the search used for your automated alert.
+
+5. Monitor failed login attempts
+index=main sourcetype="XmlWinEventLog:Security" "<EventID>4625</EventID>"
+| rex field=_raw "<EventRecordID>(?<RecordID>[^<]+)"
+| dedup host RecordID
+| stats count AS FailedLogins
+Purpose: Monitor unsuccessful Windows authentication attempts
